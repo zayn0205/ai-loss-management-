@@ -1,0 +1,65 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 class="text-white mb-4">Trash – Items Waiting for Permanent Deletion</h2>
+<div class="mb-3">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-dark table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Type</th>
+                <th>Title</th>
+                <th>Image</th>
+                <th>Claimed At</th>
+                <th>Time Left (hours)</th>
+                <th>Auto‑Delete</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.id }}</td>
+                <td><a href="{{ url_for('admin.user_detail', user_id=item.user.id) }}">{{ item.user.username }}</a></td>
+                <td><span class="badge bg-{{ 'warning' if item.type == 'lost' else 'success' }}">{{ item.type }}</span></td>
+                <td>{{ item.title }}</td>
+                <td><a href="{{ url_for('static', filename='uploads/' + item.image_filename) }}" target="_blank"><img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" width="50" height="50" style="object-fit:cover; border-radius:6px;"></a></td>
+                <td>{{ item.claimed_at.strftime('%Y-%m-%d %H:%M') if item.claimed_at else '-' }}</td>
+                <td>
+                    {% if item.trashed_at %}
+                        {% set time_left = 24 - ((utcnow() - item.trashed_at).total_seconds() / 3600) %}
+                        {% if time_left > 0 %}
+                            {{ "%.1f"|format(time_left) }}
+                        {% else %}
+                            <span class="text-danger">Deleting soon</span>
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.auto_delete %}
+                        <span class="badge bg-primary">Enabled</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Disabled</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin.restore_item', item_id=item.id) }}" style="display:inline-block;">
+                        <button class="btn btn-success btn-sm">Restore</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.disable_auto_delete', item_id=item.id) }}" style="display:inline-block;">
+                        <button class="btn btn-warning btn-sm">Disable Auto‑Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center">Trash is empty.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

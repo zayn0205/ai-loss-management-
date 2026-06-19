@@ -1,0 +1,35 @@
+﻿def find_matches(new_item):
+    matches = []
+    from app.utils import cosine_similarity, structural_similarity_image
+    import os
+    from config import Config
+    
+    candidates = Item.query.filter_by(type='found' if new_item.type=='lost' else 'lost', status='active').all()
+    for cand in candidates:
+        if cand.embedding:
+            hash_sim = cosine_similarity(new_item.get_embedding(), cand.get_embedding())
+            # Compute SSIM if hash similarity is above threshold
+            if hash_sim >= Config.SIMILARITY_THRESHOLD - 0.1:  # lower threshold for SSIM check
+                new_img_path = os.path.join(current_app.config['UPLOAD_FOLDER'], new_item.image_filename)
+                cand_img_path = os.path.join(current_app.config['UPLOAD_FOLDER'], cand.image_filename)
+                ssim_score = structural_similarity_image(new_img_path, cand_img_path)
+                final_sim = (hash_sim + ssim_score) / 2
+            else:
+                final_sim = hash_sim
+            
+            if final_sim >= Config.SIMILARITY_THRESHOLD:
+                if new_item.type == 'lost':
+                    match = Match(lost_item_id=new_item.id, found_item_id=cand.id, similarity_score=final_sim)
+                else:
+                    match = Match(lost_item_id=cand.id, found_item_id=new_item.id, similarity_score=final_sim)
+                if not Match.query.filter_by(lost_item_id=match.lost_item_id, found_item_id=match.found_item_id).first():
+                    db.session.add(match)
+                    matches.append(match)
+                    notif = Notification(
+                        user_id=cand.user_id if new_item.type=='lost' else new_item.user_id,
+                        match_id=match.id,
+                        message=f"Potential match: {new_item.title} with {final_sim*100:.1f}% similarity"
+                    )
+                    db.session.add(notif)
+    db.session.commit()
+    return matches

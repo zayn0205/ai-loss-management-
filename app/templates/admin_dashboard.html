@@ -1,0 +1,22 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 style="color:#e2e8f0;">Admin Dashboard</h2>
+<div class="row g-4 mb-5">
+    <div class="col-md-3"><div class="card text-white bg-primary"><div class="card-body"><h5>Total Users</h5><p class="display-4">{{ total_users }}</p></div></div></div>
+    <div class="col-md-3"><div class="card text-white bg-info"><div class="card-body"><h5>Total Items</h5><p class="display-4">{{ total_items }}</p></div></div></div>
+    <div class="col-md-3"><div class="card text-white bg-warning"><div class="card-body"><h5>Lost Items</h5><p class="display-4">{{ lost_items }}</p></div></div></div>
+    <div class="col-md-3"><div class="card text-white bg-success"><div class="card-body"><h5>Found Items</h5><p class="display-4">{{ found_items }}</p></div></div></div>
+</div>
+<div class="row g-4 mb-5">
+    <div class="col-md-6"><div class="card bg-dark text-white"><div class="card-body"><h5>Pending Matches</h5><p class="display-4">{{ pending_matches }}</p></div></div></div>
+    <div class="col-md-6"><div class="card bg-dark text-white"><div class="card-body"><h5>Resolved Matches</h5><p class="display-4">{{ resolved_matches }}</p></div></div></div>
+</div>
+<div class="mb-4">
+    <a href="{{ url_for('admin.approve_all_high_confidence') }}" class="btn btn-success">Approve High-Confidence (75%+)</a>
+    <a href="{{ url_for('admin.force_match') }}" class="btn btn-warning">Force Match All</a>
+</div>
+<h3 class="text-white">All Users & Activity</h3>
+<div class="table-responsive"><table class="table table-dark table-hover"><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Lost</th><th>Found</th><th>Matches</th><th>Admin</th><th>Actions</th></tr></thead><tbody>{% for u in users_data %}<tr><td>{{ u.user.id }}</td><td>{{ u.user.username }}</td><td>{{ u.user.email }}</td><td><span class="badge bg-warning">{{ u.lost_count }}</span></td><td><span class="badge bg-success">{{ u.found_count }}</span></td><td><span class="badge bg-info">{{ u.matches_count }}</span></td><td>{% if u.user.is_admin %}Yes{% else %}No{% endif %}</td><td><a href="{{ url_for('admin.user_detail', user_id=u.user.id) }}" class="btn btn-sm btn-outline-primary">Details</a></td></tr>{% endfor %}</tbody></table></div>
+<h3 class="text-white mt-4">Recent Matches</h3>
+<div class="table-responsive"><table class="table table-dark table-hover"><thead><tr><th>Lost Item</th><th>Found Item</th><th>Similarity</th><th>Status</th><th>Date</th></tr></thead><tbody>{% for m in recent_matches %}<tr><td>{{ m.lost_item.title }}</td><td>{{ m.found_item.title }}</td><td>{{ "%.0f"|format(m.similarity_score*100) }}%</td><td>{{ m.status }}</td><td>{{ m.created_at.strftime('%Y-%m-%d') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

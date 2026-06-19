@@ -1,0 +1,40 @@
+@bp.route('/report-found', methods=['GET','POST'])
+@login_required
+def report_found():
+    form = FoundItemForm()
+    if form.validate_on_submit():
+        try:
+            filename = save_image(form.image.data)
+            filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+            embedding = extract_embedding(filepath)
+            item = Item(
+                user_id=current_user.id,
+                type='found',
+                title=form.title.data,
+                description=form.description.data,
+                location=form.location.data,
+                date_occurred=form.date_occurred.data,
+                image_filename=filename,
+                pickup_location=form.pickup_location.data,
+                contact_info=form.contact_info.data,
+                instructions=form.instructions.data,
+                status='active'
+            )
+            if embedding:
+                item.set_embedding(embedding)
+            db.session.add(item)
+            db.session.commit()
+            # Ensure item has an ID before proceeding
+            if item.id:
+                matches = find_matches(item)
+                flash(f'Found item reported! {len(matches)} potential match(es) found.', 'success' if matches else 'info')
+            else:
+                flash('Item saved but no ID generated.', 'warning')
+            return redirect(url_for('items.my_items'))
+        except Exception as e:
+            db.session.rollback()
+            print(f"?? ERROR in report_found: {e}")
+            import traceback
+            traceback.print_exc()
+            flash(f'Error: {str(e)}', 'danger')
+    return render_template('report_found.html', form=form)

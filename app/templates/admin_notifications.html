@@ -1,0 +1,51 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 class="text-white mb-4">All Notifications (Admin View)</h2>
+<form id="bulkDeleteForm" method="POST" action="{{ url_for('admin.delete_selected_notifications') }}" onsubmit="return confirm('Delete selected notifications? This action cannot be undone.');">
+    <div class="mb-3">
+        <button type="submit" class="btn btn-danger">🗑️ Delete Selected</button>
+        <button type="button" id="selectAllBtn" class="btn btn-secondary">Select All</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAllCheckbox"></th>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Message</th>
+                    <th>Match ID</th>
+                    <th>Read</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for n in notifications %}
+                <tr>
+                    <td><input type="checkbox" name="notification_ids" value="{{ n.id }}"></td>
+                    <td>{{ n.id }}</td>
+                    <td>{{ n.user.username }}</a></td>
+                    <td>{{ n.message[:100] }}{% if n.message|length > 100 %}...{% endif %}</td>
+                    <td>{{ n.match_id if n.match_id else '-' }}</td>
+                    <td>{{ 'Yes' if n.is_read else 'No' }}</td>
+                    <td>{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</form>
+<script>
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const notifCheckboxes = document.querySelectorAll('input[name="notification_ids"]');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    selectAllCheckbox.addEventListener('change', function() {
+        notifCheckboxes.forEach(cb => cb.checked = this.checked);
+    });
+    selectAllBtn.addEventListener('click', function() {
+        const allChecked = Array.from(notifCheckboxes).every(cb => cb.checked);
+        notifCheckboxes.forEach(cb => cb.checked = !allChecked);
+        selectAllCheckbox.checked = !allChecked;
+    });
+</script>
+{% endblock %}

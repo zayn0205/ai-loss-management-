@@ -1,0 +1,19 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="card bg-dark text-white mx-auto" style="max-width: 500px;">
+        <div class="card-header text-center">
+            <h4>Handover Information</h4>
+        </div>
+        <div class="card-body text-center">
+            <img src="data:image/png;base64,{{ qr_image }}" alt="QR Code" class="img-fluid mb-3" style="max-width: 200px;">
+            <div class="alert alert-info mt-3">
+                <strong>Handover Code (for PC):</strong> <span style="font-size: 24px; letter-spacing: 2px;">{{ handover_code }}</span>
+            </div>
+            <p>Show this QR code or give the 6‑digit code to the finder to confirm handover.</p>
+            <a href="{{ url_for('items.confirm_handover', match_id=match.id) }}" class="btn btn-success">I am the finder – enter code</a>
+            <a href="{{ url_for('items.view_matches') }}" class="btn btn-secondary">Back to Matches</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

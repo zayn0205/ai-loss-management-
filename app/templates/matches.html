@@ -1,0 +1,111 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <h2 class="text-white mb-4">Your Matches & Suggestions</h2>
+    <div class="row">
+        {% for match in matches %}
+        <div class="col-12 mb-4">
+            <div class="card" style="background: #1e1e2e; border: 1px solid rgba(99,102,241,0.2); border-radius: 16px;">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-5 text-center">
+                            <strong>Your Lost Item</strong><br>
+                            <a href="{{ url_for('static', filename='uploads/' + match.lost_item.image_filename) }}" target="_blank">
+                                <img src="{{ url_for('static', filename='uploads/' + match.lost_item.image_filename) }}" style="max-width:100%; max-height:200px; border-radius:12px; margin-top:8px;">
+                            </a>
+                            <p class="mt-2">{{ match.lost_item.title }}</p>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <i class="fas fa-exchange-alt fa-2x" style="color:#6366f1; margin-top:80px;"></i>
+                        </div>
+                        <div class="col-md-5 text-center">
+                            <strong>Found Item (Candidate)</strong><br>
+                            <a href="{{ url_for('static', filename='uploads/' + match.found_item.image_filename) }}" target="_blank">
+                                <img src="{{ url_for('static', filename='uploads/' + match.found_item.image_filename) }}" style="max-width:100%; max-height:200px; border-radius:12px; margin-top:8px;">
+                            </a>
+                            <p class="mt-2">{{ match.found_item.title }}</p>
+                            <p>Similarity: <strong>{{ "%.1f"|format(match.similarity_score*100) }}%</strong></p>
+                            <p>Status: <span class="badge bg-{{ 'success' if match.status == 'accepted' else 'secondary' }}">{{ match.status }}</span></p>
+                        </div>
+                    </div>
+                    <!-- AI Explanation -->
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <p><i class="fas fa-robot"></i> <strong>AI analysis:</strong>
+                            {% if match.similarity_score >= 0.9 %}
+                                These images are almost identical. Very high confidence this is a match.
+                            {% elif match.similarity_score >= 0.7 %}
+                                These images are very similar. High probability they match.
+                            {% elif match.similarity_score >= 0.5 %}
+                                These images share some features. Medium confidence – you may want to check manually.
+                            {% else %}
+                                Low similarity. However, this is still a possible match based on other characteristics.
+                            {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    {% if match.status == 'resolved' %}
+                        <!-- Handed over / resolved match – show countdown -->
+                        <div class="row mt-3">
+                            <div class="col-12 text-center">
+                                {% set handed_at = match.lost_item.handed_over_at or match.found_item.handed_over_at %}
+                                {% if handed_at %}
+                                <div class="alert alert-info">
+                                    Item handed over. It will be archived in 
+                                    <span class="countdown-timer" data-handover-time="{{ handed_at.isoformat() }}">calculating...</span>
+                                </div>
+                                {% else %}
+                                <div class="alert alert-info">Match resolved.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% elif match.status == 'accepted' %}
+                        {% if current_user.id == match.lost_item.user_id %}
+                        <div class="row mt-3">
+                            <div class="col-12 text-center">
+                                <form method="POST" action="{{ url_for('items.claim_match', match_id=match.id) }}" style="display:inline-block;">
+                                    <button class="btn btn-warning">📦 Claim Item</button>
+                                </form>
+                                <a href="{{ url_for('items.generate_qr', match_id=match.id) }}" class="btn btn-info">🔢 Generate Handover Code</a>
+                                <a href="{{ url_for('items.chat', match_id=match.id) }}" class="btn btn-sm btn-info">💬 Chat with Finder</a>
+                            </div>
+                        </div>
+                        {% elif current_user.id == match.found_item.user_id %}
+                        <div class="row mt-3">
+                            <div class="col-12 text-center">
+                                <a href="{{ url_for('items.confirm_handover', match_id=match.id) }}" class="btn btn-success">🔑 Enter Handover Code</a>
+                                <a href="{{ url_for('items.chat', match_id=match.id) }}" class="btn btn-sm btn-info">💬 Chat with Owner</a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No matches yet. Report items to get AI suggestions.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<script>
+function updateCountdowns() {
+    document.querySelectorAll('.countdown-timer').forEach(function(el) {
+        var handoverTime = new Date(el.getAttribute('data-handover-time'));
+        var now = new Date();
+        var diff = (handoverTime.getTime() + 24*3600*1000) - now.getTime();
+        if (diff <= 0) {
+            el.innerText = '0h 0m 0s';
+            return;
+        }
+        var hours = Math.floor(diff / (3600*1000));
+        var minutes = Math.floor((diff % (3600*1000)) / (60*1000));
+        var seconds = Math.floor((diff % (60*1000)) / 1000);
+        el.innerText = hours + 'h ' + minutes + 'm ' + seconds + 's';
+    });
+}
+setInterval(updateCountdowns, 1000);
+updateCountdowns();
+</script>
+{% endblock %}

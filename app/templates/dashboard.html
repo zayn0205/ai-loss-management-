@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="margin-bottom:40px;">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="width:56px;height:56px;background:linear-gradient(135deg,#6366f1,#a78bfa);border-radius:14px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user" style="font-size:1.4rem;color:white;"></i></div>
+        <div>
+            <p style="color:#64748b;font-size:0.85rem;margin:0;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Welcome back</p>
+            <h1 style="color:#e2e8f0;font-size:1.8rem;font-weight:800;margin:0;">{{ current_user.username }}</h1>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="{{ url_for('items.report_lost') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-2"></i>Report Lost</a>
+            <a href="{{ url_for('items.report_found') }}" class="btn btn-success btn-sm"><i class="fas fa-plus me-2"></i>Report Found</a>
+        </div>
+    </div>
+</div>
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100" style="background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(239,68,68,0.06));border-color:rgba(245,158,11,0.3);">
+            <div class="card-body" style="padding:28px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                    <div style="width:48px;height:48px;background:rgba(245,158,11,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-frown" style="font-size:1.3rem;color:#f59e0b;"></i></div>
+                    <span style="background:rgba(245,158,11,0.15);color:#fcd34d;border-radius:20px;padding:4px 12px;font-size:0.75rem;font-weight:600;">LOST</span>
+                </div>
+                <p style="color:#64748b;font-size:0.85rem;margin:0 0 4px;font-weight:500;">Lost Items</p>
+                <p style="color:#e2e8f0;font-size:2.5rem;font-weight:800;margin:0 0 16px;">{{ lost_count }}</p>
+                <a href="{{ url_for('items.my_items') }}" style="color:#f59e0b;font-size:0.85rem;font-weight:600;text-decoration:none;">View all <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100" style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(5,150,105,0.06));border-color:rgba(16,185,129,0.3);">
+            <div class="card-body" style="padding:28px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                    <div style="width:48px;height:48px;background:rgba(16,185,129,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-smile" style="font-size:1.3rem;color:#10b981;"></i></div>
+                    <span style="background:rgba(16,185,129,0.15);color:#6ee7b7;border-radius:20px;padding:4px 12px;font-size:0.75rem;font-weight:600;">FOUND</span>
+                </div>
+                <p style="color:#64748b;font-size:0.85rem;margin:0 0 4px;font-weight:500;">Found Items</p>
+                <p style="color:#e2e8f0;font-size:2.5rem;font-weight:800;margin:0 0 16px;">{{ found_count }}</p>
+                <a href="{{ url_for('items.my_items') }}" style="color:#10b981;font-size:0.85rem;font-weight:600;text-decoration:none;">View all <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100" style="background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(139,92,246,0.06));border-color:rgba(99,102,241,0.3);">
+            <div class="card-body" style="padding:28px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                    <div style="width:48px;height:48px;background:rgba(99,102,241,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-bell" style="font-size:1.3rem;color:#6366f1;"></i></div>
+                    <span style="background:rgba(99,102,241,0.15);color:#a5b4fc;border-radius:20px;padding:4px 12px;font-size:0.75rem;font-weight:600;">ALERTS</span>
+                </div>
+                <p style="color:#64748b;font-size:0.85rem;margin:0 0 4px;font-weight:500;">Unread Notifications</p>
+                <p style="color:#e2e8f0;font-size:2.5rem;font-weight:800;margin:0 0 16px;">{{ unread_count }}</p>
+                <a href="{{ url_for('items.notifications') }}" style="color:#6366f1;font-size:0.85rem;font-weight:600;text-decoration:none;">View all <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body" style="padding:28px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+            <div>
+                <h4 style="color:#e2e8f0;font-weight:700;margin:0 0 4px;">Recent Matches</h4>
+                <p style="color:#64748b;font-size:0.85rem;margin:0;">AI-detected matches between lost and found items</p>
+            </div>
+            <a href="{{ url_for('items.view_matches') }}" class="btn btn-sm" style="background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);">View All</a>
+        </div>
+        {% if recent_matches %}
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                {% for match in recent_matches %}
+                <div style="background:#2a2a3e;border:1px solid rgba(99,102,241,0.15);border-radius:12px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                    <div style="display:flex;align-items:center;gap:16px;flex:1;min-width:0;">
+                        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                            <div style="min-width:36px;height:36px;background:rgba(245,158,11,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-frown" style="color:#f59e0b;font-size:0.9rem;"></i></div>
+                            <div style="min-width:0;">
+                                <p style="color:#64748b;font-size:0.72rem;margin:0;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Lost</p>
+                                <p style="color:#e2e8f0;font-size:0.9rem;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ match.lost_item.title }}</p>
+                            </div>
+                        </div>
+                        <div style="color:#6366f1;font-size:1rem;padding:0 8px;"><i class="fas fa-exchange-alt"></i></div>
+                        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+                            <div style="min-width:36px;height:36px;background:rgba(16,185,129,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-smile" style="color:#10b981;font-size:0.9rem;"></i></div>
+                            <div style="min-width:0;">
+                                <p style="color:#64748b;font-size:0.72rem;margin:0;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Found</p>
+                                <p style="color:#e2e8f0;font-size:0.9rem;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ match.found_item.title }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="text-align:right;">
+                            <p style="color:#64748b;font-size:0.75rem;margin:0;">{{ "%.1f"|format(match.similarity_score * 100) }}% match</p>
+                            <p style="color:#475569;font-size:0.75rem;margin:0;">{{ match.created_at.strftime('%b %d, %Y') }}</p>
+                        </div>
+                        <span class="badge" style="{% if match.status == 'pending' %}background:rgba(245,158,11,0.15);color:#fcd34d;border:1px solid rgba(245,158,11,0.3);{% elif match.status == 'resolved' %}background:rgba(16,185,129,0.15);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3);{% else %}background:rgba(100,116,139,0.15);color:#94a3b8;border:1px solid rgba(100,116,139,0.3);{% endif %}font-size:0.75rem;padding:5px 12px;border-radius:20px;font-weight:600;text-transform:capitalize;">{{ match.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align:center;padding:48px 20px;">
+                <div style="width:64px;height:64px;background:rgba(99,102,241,0.1);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><i class="fas fa-search" style="font-size:1.5rem;color:#6366f1;"></i></div>
+                <h5 style="color:#e2e8f0;font-weight:600;margin-bottom:8px;">No matches yet</h5>
+                <p style="color:#64748b;font-size:0.9rem;margin-bottom:20px;">Start by reporting a lost or found item and let the AI find matches.</p>
+                <a href="{{ url_for('items.report_lost') }}" class="btn btn-primary btn-sm me-2">Report Lost Item</a>
+                <a href="{{ url_for('items.report_found') }}" class="btn btn-success btn-sm">Report Found Item</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

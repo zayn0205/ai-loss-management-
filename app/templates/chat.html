@@ -1,0 +1,69 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <div class="card bg-dark text-white">
+        <div class="card-header">
+            <h4>Chat with {{ match.found_item.user.username if current_user.id == match.lost_item.user_id else match.lost_item.user.username }}</h4>
+            <small>Item: {{ match.lost_item.title }} ↔ {{ match.found_item.title }}</small>
+        </div>
+        <div class="card-body" id="chat-messages" style="height: 400px; overflow-y: scroll;">
+            {% for msg in messages %}
+                <div class="mb-2 {% if msg.sender_id == current_user.id %}text-end{% endif %}">
+                    <div class="d-inline-block p-2 rounded {% if msg.sender_id == current_user.id %}bg-primary{% else %}bg-secondary{% endif %}" style="max-width: 70%;">
+                        <strong>{{ msg.sender.username }}:</strong><br>
+                        {{ msg.message }}
+                        <div class="small text-muted">{{ msg.timestamp.strftime('%H:%M') }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="card-footer">
+            <form id="chat-form">
+                <div class="input-group">
+                    <input type="text" id="message-input" class="form-control" placeholder="Type your message...">
+                    <button type="submit" class="btn btn-primary">Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+    var socket = io();
+    var matchId = {{ match.id }};
+    var userId = {{ current_user.id }};
+    var receiverId = {{ match.found_item.user_id if current_user.id == match.lost_item.user_id else match.lost_item.user_id }};
+
+    // Join the room for this match
+    socket.emit('join_match_room', { match_id: matchId });
+        // Mark messages as read when chat opens
+    socket.emit('mark_read', { match_id: matchId });
+
+    // Scroll to bottom
+    var messagesDiv = document.getElementById('chat-messages');
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    document.getElementById('chat-form').onsubmit = function(e) {
+        e.preventDefault();
+        var message = document.getElementById('message-input').value;
+        if (message.trim() === '') return;
+        socket.emit('send_message', {
+            match_id: matchId,
+            receiver_id: receiverId,
+            message: message
+        });
+        document.getElementById('message-input').value = '';
+    };
+
+    socket.on('receive_message_chat', function(data) {
+        var messageDiv = document.createElement('div');
+        messageDiv.className = 'mb-2 ' + (data.sender_id == userId ? 'text-end' : '');
+        messageDiv.innerHTML = '<div class="d-inline-block p-2 rounded ' + (data.sender_id == userId ? 'bg-primary' : 'bg-secondary') + '" style="max-width: 70%;"><strong>' + data.sender_name + ':</strong><br>' + data.message + '<div class="small text-muted">' + data.time + '</div></div>';
+        messagesDiv.appendChild(messageDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+</script>
+{% endblock %}
+

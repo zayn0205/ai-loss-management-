@@ -1,0 +1,62 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 class="text-white mb-4">All Items (Admin View)</h2>
+<form id="bulkDeleteForm" method="POST" action="{{ url_for('admin.delete_selected_items') }}" onsubmit="return confirm('Delete selected items? This action cannot be undone.');">
+    <div class="mb-3">
+        <button type="submit" class="btn btn-danger">🗑️ Delete Selected</button>
+        <button type="button" id="selectAllBtn" class="btn btn-secondary">Select All</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAllCheckbox"></th>
+                    <th>ID</th><th>User</th><th>Type</th><th>Title</th><th>Image</th><th>Location</th><th>Date</th><th>Status</th><th>Pickup / Contact</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><input type="checkbox" name="item_ids" value="{{ item.id }}"></td>
+                    <td>{{ item.id }}</td><td>{{ item.user.username }}</td>
+                    <td><span class="badge bg-{{ 'warning' if item.type == 'lost' else 'success' }}">{{ item.type }}</span></td>
+                    <td>{{ item.title }}</td>
+                    <td>
+                        {% if item.image_filename %}
+                            <a href="{{ url_for('static', filename='uploads/' + item.image_filename) }}" target="_blank">
+                                <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" width="60" height="60" style="object-fit:cover; border-radius:8px;">
+                            </a>
+                        {% else %}No image{% endif %}
+                    </td>
+                    <td>{{ item.location }}</td>
+                    <td>{{ item.date_occurred.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>
+                        {% if item.type == 'found' %}
+                            📍 {{ item.pickup_location or '-' }}<br>
+                            📞 {{ item.contact_info or '-' }}
+                        {% else %}-{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</form>
+<script>
+    // Select All checkbox functionality
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const itemCheckboxes = document.querySelectorAll('input[name="item_ids"]');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    
+    selectAllCheckbox.addEventListener('change', function() {
+        itemCheckboxes.forEach(cb => cb.checked = this.checked);
+    });
+    
+    selectAllBtn.addEventListener('click', function() {
+        const allChecked = Array.from(itemCheckboxes).every(cb => cb.checked);
+        itemCheckboxes.forEach(cb => cb.checked = !allChecked);
+        selectAllCheckbox.checked = !allChecked;
+    });
+</script>
+{% endblock %}

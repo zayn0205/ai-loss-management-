@@ -1,0 +1,5 @@
+{
+  "reportMissingTypeStubs": false,
+  "reportMissingModuleSource": false,
+  "reportGeneralTypeIssues": "none"
+}

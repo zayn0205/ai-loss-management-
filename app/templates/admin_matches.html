@@ -1,0 +1,80 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 class="text-white mb-4">Manage Matches</h2>
+<form id="bulkDeleteForm" method="POST" action="{{ url_for('admin.delete_selected_matches') }}" onsubmit="return confirm('Delete selected matches? This action cannot be undone.');">
+    <div class="mb-3">
+        <button type="submit" class="btn btn-danger">🗑️ Delete Selected</button>
+        <button type="button" id="selectAllBtn" class="btn btn-secondary">Select All</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAllCheckbox"></th>
+                    <th>Lost Image</th><th>Lost Title</th><th>Found Image</th><th>Found Title</th>
+                    <th>Similarity</th><th>Status</th><th>Pickup</th><th>Contact</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in matches %}
+                <tr>
+                    <td><input type="checkbox" name="match_ids" value="{{ m.id }}"></td>
+                    <td>
+                        {% if m.lost_item and m.lost_item.image_filename %}
+                            <a href="{{ url_for('static', filename='uploads/' + m.lost_item.image_filename) }}" target="_blank">
+                                <img src="{{ url_for('static', filename='uploads/' + m.lost_item.image_filename) }}" width="50" height="50" style="object-fit:cover; border-radius:6px;">
+                            </a>
+                        {% else %}❌{% endif %}
+                    </td>
+                    <td>{{ m.lost_item.title if m.lost_item else '[Deleted]' }}</td>
+                    <td>
+                        {% if m.found_item and m.found_item.image_filename %}
+                            <a href="{{ url_for('static', filename='uploads/' + m.found_item.image_filename) }}" target="_blank">
+                                <img src="{{ url_for('static', filename='uploads/' + m.found_item.image_filename) }}" width="50" height="50" style="object-fit:cover; border-radius:6px;">
+                            </a>
+                        {% else %}❌{% endif %}
+                    </td>
+                    <td>{{ m.found_item.title if m.found_item else '[Deleted]' }}</td>
+                    <td>{{ "%.1f"|format(m.similarity_score*100) if m.similarity_score else '0' }}%</td>
+                    <td>{{ m.status }}</td>
+                    <td>{{ m.found_item.pickup_location if m.found_item else '-' }}</td>
+                    <td>{{ m.found_item.contact_info if m.found_item else '-' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.update_match', match_id=m.id) }}" style="display:inline-block;">
+                            <select name="status" class="form-select form-select-sm" style="width:120px; display:inline-block;">
+                                <option value="pending" {% if m.status=='pending' %}selected{% endif %}>Pending</option>
+                                <option value="accepted" {% if m.status=='accepted' %}selected{% endif %}>Accepted</option>
+                                <option value="resolved" {% if m.status=='resolved' %}selected{% endif %}>Resolved</option>
+                                <option value="rejected" {% if m.status=='rejected' %}selected{% endif %}>Rejected</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm">Update</button>
+                        </form>
+                        {% if m.status == 'pending' %}
+                        <form method="POST" action="{{ url_for('admin.approve_match', match_id=m.id) }}" style="display:inline-block;">
+                            <button class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.reject_match', match_id=m.id) }}" style="display:inline-block;">
+                            <button class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</form>
+<script>
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const matchCheckboxes = document.querySelectorAll('input[name="match_ids"]');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    selectAllCheckbox.addEventListener('change', function() {
+        matchCheckboxes.forEach(cb => cb.checked = this.checked);
+    });
+    selectAllBtn.addEventListener('click', function() {
+        const allChecked = Array.from(matchCheckboxes).every(cb => cb.checked);
+        matchCheckboxes.forEach(cb => cb.checked = !allChecked);
+        selectAllCheckbox.checked = !allChecked;
+    });
+</script>
+{% endblock %}

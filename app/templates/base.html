@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Loss Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0f0f1a; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+        .main-content { flex: 1; display: flex; justify-content: center; }
+        .navbar { background: rgba(15,15,26,0.95) !important; backdrop-filter: blur(20px); border-bottom: 1px solid rgba(99,102,241,0.2); padding: 16px 0; position: sticky; top: 0; z-index: 1030; }
+        .navbar-brand { font-weight: 800; font-size: 1.4rem; background: linear-gradient(135deg,#6366f1,#a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .navbar-nav .nav-link {
+            background: transparent !important;
+            opacity: 0.75;
+            transition: opacity 0.2s, background 0.2s;
+            border-radius: 40px !important;
+            padding: 8px 16px !important;
+            margin: 0 2px;
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-direction: row !important;
+            gap: 6px;
+        }
+        .navbar-nav .nav-link:hover { opacity: 1; background: rgba(99,102,241,0.1) !important; }
+        .dropdown-menu { background: rgba(30,30,46,0.95) !important; backdrop-filter: blur(8px); border: 1px solid rgba(99,102,241,0.3); border-radius: 16px; padding: 8px; }
+        .dropdown-item { color: #e2e8f0 !important; opacity: 0.8; transition: all 0.2s; border-radius: 8px; }
+        .dropdown-item:hover { opacity: 1; background: rgba(99,102,241,0.2) !important; transform: translateX(4px); }
+        .btn-sm { opacity: 0.8; transition: all 0.2s; }
+        .btn-sm:hover { opacity: 1; transform: translateY(-1px); }
+        .card { background: #1e1e2e; border: 1px solid rgba(99,102,241,0.15); border-radius: 16px; transition: all 0.3s; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 20px 30px rgba(0,0,0,0.2); }
+        .alert { border-radius: 12px; border: none; }
+        .form-control, .form-select { background: #2a2a3e; border: 1px solid rgba(99,102,241,0.2); color: #e2e8f0; border-radius: 10px; }
+        footer { background: #1e1e2e; border-top: 1px solid rgba(99,102,241,0.15); padding: 30px 0; margin-top: 40px; color: #64748b; text-align: center; }
+        .toast { background: #1e1e2e; color: #e2e8f0; border-left: 4px solid #6366f1; }
+        .toast-header { background: #2a2a3e; color: #e2e8f0; }
+        /* Center content container */
+        .content-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}"><i class="fas fa-robot"></i> AI Loss Management</a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}"><i class="fas fa-home me-1"></i>Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('main.about') }}"><i class="fas fa-info-circle me-1"></i>About</a></li>
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.dashboard') }}"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><i class="fas fa-plus-circle me-1"></i>Report</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ url_for('items.report_lost') }}"><i class="fas fa-frown text-warning me-2"></i>Lost Item</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('items.report_found') }}"><i class="fas fa-smile text-success me-2"></i>Found Item</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('items.my_items') }}"><i class="fas fa-box me-1"></i>My Items</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('items.view_matches') }}"><i class="fas fa-link me-1"></i>Matches</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('items.notifications') }}"><i class="fas fa-bell me-1"></i>Alerts</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('contact.contact') }}"><i class="fas fa-headset me-1"></i>Contact</a></li>
+                        {% if current_user.is_admin %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><i class="fas fa-shield-alt me-1"></i>Admin</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="fas fa-chart-bar me-2"></i>Dashboard</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.manage_items') }}"><i class="fas fa-boxes me-2"></i>Items</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.manage_matches') }}"><i class="fas fa-code-branch me-2"></i>Matches</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.manage_users') }}"><i class="fas fa-users me-2"></i>Users</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.map_view') }}"><i class="fas fa-map-marker-alt me-2"></i>Location Map</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.manage_notifications') }}"><i class="fas fa-bell me-2"></i>Notifications</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.message_user') }}"><i class="fas fa-paper-plane me-2"></i>Message User</a></li>
+                                </ul>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item ms-2"><a class="btn btn-sm" style="background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-1"></i>Logout</a></li>
+                    {% else %}
+                        <li class="nav-item ms-2"><a class="nav-link" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt me-1"></i>Login</a></li>
+                        <li class="nav-item ms-1"><a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}"><i class="fas fa-user-plus me-1"></i>Get Started</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="main-content">
+        <div class="content-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show mb-4" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>{{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" style="filter:invert(1);"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    <footer>
+        <div class="container-fluid">
+            <p><i class="fas fa-robot me-2" style="color:#6366f1;"></i><strong>AI Loss Management System</strong> &mdash; Powered by Intelligent Image Recognition</p>
+            <p class="mt-1">&copy; 2025 All rights reserved &nbsp;|&nbsp; <a href="{{ url_for('main.about') }}">About</a></p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        setTimeout(function() {
+            let alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                try {
+                    let bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                } catch(e) {}
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

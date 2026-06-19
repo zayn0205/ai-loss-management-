@@ -1,0 +1,96 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 class="text-white">My Items</h2>
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#lost"><i class="fas fa-frown"></i> Lost Items</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#found"><i class="fas fa-smile"></i> Found Items</button></li>
+</ul>
+<div class="tab-content mt-3">
+    <div class="tab-pane active" id="lost">
+        {% for item in lost_items %}
+        <div class="card mb-2">
+            <div class="card-body">
+                <h5>{{ item.title }}</h5>
+                <p>{{ item.description[:150] }}...</p>
+                <small><i class="fas fa-map-marker-alt"></i> {{ item.location }} | <i class="fas fa-calendar"></i> {{ item.date_occurred.strftime('%Y-%m-%d') }}</small><br>
+                <span class="badge bg-secondary">{{ item.status }}</span>
+                {% if item.status == 'claimed' and item.claimed_at %}
+                <div class="mt-2">
+                    <small class="text-muted">Claimed, will be archived in <span id="countdown-lost-{{ item.id }}"></span></small>
+                    <script>
+                        (function() {
+                            var claimedAt = new Date("{{ item.claimed_at.isoformat() }}");
+                            var now = new Date();
+                            var diff = (claimedAt.getTime() + 24*3600*1000) - now.getTime();
+                            var hours = Math.floor(diff / (3600*1000));
+                            if (hours < 0) hours = 0;
+                            document.getElementById('countdown-lost-{{ item.id }}').innerText = hours + " hours";
+                        })();
+                    </script>
+                </div>
+                {% elif item.status == 'handed_over' and item.handed_over_at %}
+                <div class="mt-2">
+                    <small class="text-muted">Handed over, will be archived in <span id="countdown-lost-hand-{{ item.id }}"></span></small>
+                    <script>
+                        (function() {
+                            var handedAt = new Date("{{ item.handed_over_at.isoformat() }}");
+                            var now = new Date();
+                            var diff = (handedAt.getTime() + 24*3600*1000) - now.getTime();
+                            var hours = Math.floor(diff / (3600*1000));
+                            if (hours < 0) hours = 0;
+                            document.getElementById('countdown-lost-hand-{{ item.id }}').innerText = hours + " hours";
+                        })();
+                    </script>
+                </div>
+                {% endif %}
+                <div class="mt-2">
+                    {% if item.id in matched_ids %}
+                    <a href="{{ url_for('items.view_matches') }}" class="btn btn-sm btn-primary">View Match</a>
+                    {% else %}
+                    <span class="btn btn-sm btn-secondary disabled">No match yet</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">No lost items reported.</div>
+        {% endfor %}
+    </div>
+    <div class="tab-pane" id="found">
+        {% for item in found_items %}
+        <div class="card mb-2">
+            <div class="card-body">
+                <h5>{{ item.title }}</h5>
+                <p>{{ item.description[:150] }}...</p>
+                <small><i class="fas fa-map-marker-alt"></i> {{ item.location }} | <i class="fas fa-calendar"></i> {{ item.date_occurred.strftime('%Y-%m-%d') }}</small><br>
+                <span class="badge bg-secondary">{{ item.status }}</span>
+                {% if item.status == 'handed_over' and item.handed_over_at %}
+                <div class="mt-2">
+                    <small class="text-muted">Handed over, will be archived in <span id="countdown-found-{{ item.id }}"></span></small>
+                    <script>
+                        (function() {
+                            var handedAt = new Date("{{ item.handed_over_at.isoformat() }}");
+                            var now = new Date();
+                            var diff = (handedAt.getTime() + 24*3600*1000) - now.getTime();
+                            var hours = Math.floor(diff / (3600*1000));
+                            if (hours < 0) hours = 0;
+                            document.getElementById('countdown-found-{{ item.id }}').innerText = hours + " hours";
+                        })();
+                    </script>
+                </div>
+                {% endif %}
+                <div class="mt-2">
+                    {% if item.id in matched_ids %}
+                    <a href="{{ url_for('items.view_matches') }}" class="btn btn-sm btn-primary">View Match</a>
+                    {% else %}
+                    <span class="btn btn-sm btn-secondary disabled">No match yet</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">No found items reported.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

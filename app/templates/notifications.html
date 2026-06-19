@@ -1,0 +1,44 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 class="text-white">Notifications</h2>
+<form id="bulkDeleteForm" method="POST" action="{{ url_for('items.delete_selected_notifications') }}" onsubmit="return confirm('Delete selected notifications?');">
+    <div class="mb-3">
+        <button type="submit" class="btn btn-danger">Delete Selected</button>
+        <button type="button" id="selectAllBtn" class="btn btn-secondary">Select All</button>
+    </div>
+    <div class="list-group">
+        {% for notif in notifications %}
+            {% if notif.match_id %}
+            <a href="{{ url_for('items.view_matches') }}" class="list-group-item list-group-item-action bg-dark text-white border-secondary mb-2 rounded" style="text-decoration: none;">
+            {% else %}
+            <div class="list-group-item bg-dark text-white border-secondary mb-2 rounded">
+            {% endif %}
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <input type="checkbox" name="notification_ids" value="{{ notif.id }}" class="me-2">
+                        <i class="fas fa-bell text-primary me-2"></i> {{ notif.message }}
+                        <small class="text-muted d-block">{{ notif.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('items.view_notification', notif_id=notif.id) }}" class="btn btn-sm btn-info">View</a>
+                    </div>
+                </div>
+            {% if notif.match_id %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        {% else %}
+        <div class="alert alert-info">No notifications.</div>
+        {% endfor %}
+    </div>
+</form>
+<script>
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const checkboxes = document.querySelectorAll('input[name="notification_ids"]');
+    selectAllBtn.addEventListener('click', function() {
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        checkboxes.forEach(cb => cb.checked = !allChecked);
+    });
+</script>
+{% endblock %}

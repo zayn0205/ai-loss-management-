@@ -1,0 +1,25 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2>Send a Message to a User</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label for="user_id" class="form-label">Select User</label>
+        <select name="user_id" id="user_id" class="form-select" required>
+            <option value="">-- Choose user --</option>
+            {% for user in users %}
+                <option value="{{ user.id }}">{{ user.username }} ({{ user.email }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="subject" class="form-label">Subject</label>
+        <input type="text" name="subject" id="subject" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label for="message" class="form-label">Message</label>
+        <textarea name="message" id="message" class="form-control" rows="5" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Send Message</button>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

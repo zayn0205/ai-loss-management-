@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HERO -->
+<div style="text-align:center; padding: 80px 20px 60px;">
+    <div style="display:inline-block; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.3); border-radius:50px; padding:8px 20px; font-size:0.8rem; color:#a5b4fc; margin-bottom:24px; letter-spacing:0.05em; text-transform:uppercase; font-weight:600;">
+        <i class="fas fa-robot me-2"></i>AI-Powered Matching
+    </div>
+    <h1 style="font-size:3.5rem; font-weight:800; line-height:1.1; margin-bottom:20px;">
+        <span style="background:linear-gradient(135deg,#6366f1,#a78bfa,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">Reunite People</span><br>
+        <span style="color:#e2e8f0;">With Their Belongings</span>
+    </h1>
+    <p style="font-size:1.1rem; color:#94a3b8; max-width:520px; margin:0 auto 40px; line-height:1.7;">
+        Upload a photo of a lost or found item. Our AI instantly finds matches and notifies both parties.
+    </p>
+
+    {% if not current_user.is_authenticated %}
+        <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="font-size:1rem; padding:14px 32px;">
+                Get Started Free <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light" style="font-size:1rem; padding:14px 32px;">
+                Sign In
+            </a>
+        </div>
+    {% else %}
+        <div class="row g-4 mt-2" style="max-width:700px; margin:0 auto;">
+            <div class="col-md-6">
+                <div class="card h-100" style="background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(239,68,68,0.05)); border-color:rgba(245,158,11,0.3);">
+                    <div class="card-body text-center py-5">
+                        <div style="width:64px;height:64px;background:rgba(245,158,11,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                            <i class="fas fa-frown" style="font-size:1.8rem;color:#f59e0b;"></i>
+                        </div>
+                        <h4 style="color:#e2e8f0; font-weight:700; margin-bottom:8px;">Lost Something?</h4>
+                        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:20px;">Report your lost item with a photo and let AI find it.</p>
+                        <a href="{{ url_for('items.report_lost') }}" class="btn btn-primary w-100">Report Lost Item</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100" style="background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(6,78,59,0.05)); border-color:rgba(16,185,129,0.3);">
+                    <div class="card-body text-center py-5">
+                        <div style="width:64px;height:64px;background:rgba(16,185,129,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                            <i class="fas fa-smile" style="font-size:1.8rem;color:#10b981;"></i>
+                        </div>
+                        <h4 style="color:#e2e8f0; font-weight:700; margin-bottom:8px;">Found Something?</h4>
+                        <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:20px;">Upload what you found and help reunite it with its owner.</p>
+                        <a href="{{ url_for('items.report_found') }}" class="btn btn-success w-100">Report Found Item</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- FEATURES -->
+<div style="padding: 60px 0;">
+    <div style="text-align:center; margin-bottom:48px;">
+        <h2 style="font-size:2rem; font-weight:700; color:#e2e8f0; margin-bottom:12px;">How It Works</h2>
+        <p style="color:#64748b; font-size:1rem;">Three simple steps to reunite lost items with their owners</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center py-5">
+                    <div style="width:56px;height:56px;background:rgba(99,102,241,0.15);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                        <i class="fas fa-brain" style="font-size:1.5rem;color:#6366f1;"></i>
+                    </div>
+                    <h5 style="color:#e2e8f0; font-weight:700; margin-bottom:10px;">AI Matching</h5>
+                    <p style="color:#64748b; font-size:0.9rem; line-height:1.7;">Advanced image recognition compares uploaded photos and finds matches with high accuracy.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center py-5">
+                    <div style="width:56px;height:56px;background:rgba(56,189,248,0.15);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                        <i class="fas fa-bell" style="font-size:1.5rem;color:#38bdf8;"></i>
+                    </div>
+                    <h5 style="color:#e2e8f0; font-weight:700; margin-bottom:10px;">Instant Alerts</h5>
+                    <p style="color:#64748b; font-size:0.9rem; line-height:1.7;">Get notified immediately when a potential match is found for your lost or found item.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center py-5">
+                    <div style="width:56px;height:56px;background:rgba(16,185,129,0.15);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                        <i class="fas fa-shield-alt" style="font-size:1.5rem;color:#10b981;"></i>
+                    </div>
+                    <h5 style="color:#e2e8f0; font-weight:700; margin-bottom:10px;">Admin Oversight</h5>
+                    <p style="color:#64748b; font-size:0.9rem; line-height:1.7;">Admins monitor all matches and facilitate safe handover of items to rightful owners.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

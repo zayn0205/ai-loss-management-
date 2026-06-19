@@ -1,0 +1,5 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 class="text-white mb-4">Manage Users</h2>
+<div class="table-responsive"><table class="table table-dark table-hover"><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Admin</th><th>Joined</th><th>Actions</th></tr></thead><tbody>{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{% if u.is_admin %}Yes{% else %}No{% endif %}</td><td>{{ u.created_at.strftime('%Y-%m-%d') }}</td><td><a href="{{ url_for('admin.user_detail', user_id=u.id) }}" class="btn btn-sm btn-outline-primary">Details</a></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

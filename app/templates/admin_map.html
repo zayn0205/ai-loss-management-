@@ -1,0 +1,60 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2 class="text-white mb-4">Item Location Map</h2>
+<div class="row">
+    <div class="col-12">
+        <div id="map" style="height: 600px; border-radius: 16px;"></div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+    .leaflet-popup-content-wrapper {
+        background: #1e1e2e;
+        color: #e2e8f0;
+        border-radius: 12px;
+    }
+    .leaflet-popup-tip {
+        background: #1e1e2e;
+    }
+    a.leaflet-popup-close-button {
+        color: #e2e8f0;
+    }
+</style>
+<script>
+    var map = L.map('map').setView([-6.3690, 34.8888], 6);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors'
+    }).addTo(map);
+
+    fetch('/admin/map-data')
+        .then(response => response.json())
+        .then(data => {
+            L.geoJSON(data, {
+                pointToLayer: function(feature, latlng) {
+                    var color = feature.properties.type === 'lost' ? 'red' : 'green';
+                    var marker = L.circleMarker(latlng, {
+                        radius: 8,
+                        fillColor: color,
+                        color: '#fff',
+                        weight: 1,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    });
+                    var popupContent = `
+                        <div style="font-family: 'Segoe UI';">
+                            <h5>${feature.properties.title}</h5>
+                            <p><strong>Type:</strong> ${feature.properties.type}</p>
+                            <p><strong>User:</strong> ${feature.properties.user}</p>
+                            <p><strong>Status:</strong> ${feature.properties.status}</p>
+                            <p>${feature.properties.description}</p>
+                        </div>
+                    `;
+                    marker.bindPopup(popupContent);
+                    return marker;
+                }
+            }).addTo(map);
+        });
+</script>
+{% endblock %}
