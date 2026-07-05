@@ -23,7 +23,7 @@ def save_image(file):
 def find_matches(new_item):
     matches = []
     print(f"\nFinding matches for {new_item.type} item: {new_item.title} (ID {new_item.id})")
-    threshold = float(Setting.get('similarity_threshold', 0.40))
+    threshold = float(Setting.get('similarity_threshold', 0.50))
 
     if new_item.type == 'lost':
         candidates = Item.query.filter_by(type='found', status='active').all()
@@ -33,13 +33,11 @@ def find_matches(new_item):
     for cand in candidates:
         if not cand.embedding or not new_item.embedding:
             continue
-                # Extract CNN embeddings and compute similarity
-        if not cand.embedding or not new_item.embedding:
-            continue
-        cnn_sim = cosine_similarity(new_item.get_embedding(), cand.get_embedding())
-        # Optionally combine with SSIM (weighted)
-        # For now, we use only CNN similarity
-        final_sim = cnn_sim
+        hash_sim = cosine_similarity(new_item.get_embedding(), cand.get_embedding())
+        new_img = os.path.join(current_app.config['UPLOAD_FOLDER'], new_item.image_filename)
+        cand_img = os.path.join(current_app.config['UPLOAD_FOLDER'], cand.image_filename)
+        ssim_score = structural_similarity_image(new_img, cand_img)
+        final_sim = (hash_sim * 0.7 + ssim_score * 0.3)
 
         if final_sim >= threshold:
             if new_item.type == 'lost':
@@ -51,7 +49,7 @@ def find_matches(new_item):
 
             existing = Match.query.filter_by(lost_item_id=lost_id, found_item_id=found_id).first()
             if not existing:
-                status = 'accepted' if final_sim >= 0.60 else 'pending'
+                status = 'accepted' if final_sim >= 0.75 else 'pending'
                 match = Match(lost_item_id=lost_id, found_item_id=found_id, similarity_score=final_sim, status=status)
                 db.session.add(match)
                 matches.append(match)
@@ -65,6 +63,17 @@ def find_matches(new_item):
                     finder_msg = f"Your found item '{found_item.title}' has been auto-approved. Owner will contact you."
                     notif2 = Notification(user_id=found_item.user_id, match_id=match.id, message=finder_msg)
                     db.session.add(notif2)
+                # Notify admin if pending
+                if status == 'pending':
+                    admin_user = User.query.filter_by(is_admin=True).first()
+                    if admin_user:
+                        notif_admin = Notification(
+                            user_id=admin_user.id,
+                            match_id=match.id,
+                            message=f"New pending match: '{lost_item.title}' ↔ '{found_item.title}' ({final_sim*100:.1f}%) needs your approval.",
+                            is_read=False
+                        )
+                        db.session.add(notif_admin)
             else:
                 print(f"   Match already exists")
     db.session.commit()
@@ -154,12 +163,7 @@ def my_items():
     matches = Match.query.filter(
         (Match.lost_item_id.in_(lost_ids)) | (Match.found_item_id.in_(found_ids))
     ).all()
-    # Compute set of matched item IDs for template
-    matched_ids = set()
-    for m in matches:
-        matched_ids.add(m.lost_item_id)
-        matched_ids.add(m.found_item_id)
-    return render_template('my_items.html', lost_items=lost_items, found_items=found_items, matched_ids=matched_ids)
+    return render_template('my_items.html', lost_items=lost_items, found_items=found_items, matches=matches)
 
 @bp.route('/matches')
 @login_required
@@ -167,11 +171,17 @@ def view_matches():
     lost_ids = [i.id for i in Item.query.filter_by(user_id=current_user.id, type='lost').all()]
     found_ids = [i.id for i in Item.query.filter_by(user_id=current_user.id, type='found').all()]
     
-    # Show accepted matches where user is either loser or finder
-    matches = Match.query.filter(
-        (Match.lost_item_id.in_(lost_ids)) | (Match.found_item_id.in_(found_ids)),
-        Match.status == 'accepted'
-    ).order_by(Match.created_at.desc()).all()
+    if lost_ids:
+        # For loser: show only accepted matches (pending are hidden)
+        matches = Match.query.filter(
+            Match.lost_item_id.in_(lost_ids),
+            Match.status == 'accepted'
+        ).order_by(Match.created_at.desc()).all()
+    else:
+        matches = Match.query.filter(
+            Match.found_item_id.in_(found_ids),
+            Match.status == 'accepted'
+        ).order_by(Match.created_at.desc()).all()
     
     return render_template('matches.html', matches=matches, has_more=False)
 
@@ -257,13 +267,10 @@ def confirm_handover(match_id):
         if code == match.handover_code:
             match.status = 'resolved'
             match.resolved_at = datetime.utcnow()
-            # Set handed_over_at for both items
-            lost_item = match.lost_item
-            found_item = match.found_item
-            lost_item.status = 'handed_over'
-            lost_item.handed_over_at = datetime.utcnow()
-            found_item.status = 'handed_over'
-            found_item.handed_over_at = datetime.utcnow()
+            match.lost_item.status = 'handed_over'
+            match.lost_item.handed_over_at = datetime.utcnow()
+            match.found_item.status = 'handed_over'
+            match.found_item.handed_over_at = datetime.utcnow()
             db.session.commit()
             notif = Notification(user_id=match.lost_item.user_id, match_id=match.id, message=f"✅ Your item '{match.lost_item.title}' has been successfully retrieved by the finder!")
             db.session.add(notif)
@@ -365,7 +372,6 @@ def view_notification(notif_id):
         return redirect(url_for('main.index'))
     notif.is_read = True
     db.session.commit()
-    # Always redirect to matches page if there is a match_id (even if message contains "contact")
     if notif.match_id:
         return redirect(url_for('items.view_matches'))
     elif "contact" in notif.message.lower():

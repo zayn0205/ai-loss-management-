@@ -27,7 +27,11 @@ def dashboard():
     found_items = Item.query.filter_by(type='found').count()
     pending_matches = Match.query.filter_by(status='pending').count()
     resolved_matches = Match.query.filter_by(status='resolved').count()
-
+    
+    # Flash pending count
+    if pending_matches > 0:
+        flash(f'You have {pending_matches} pending match(es) waiting for approval.', 'warning')
+    
     users_data = []
     for user in User.query.all():
         lost_count = Item.query.filter_by(user_id=user.id, type='lost').count()
@@ -50,13 +54,11 @@ def manage_items():
 @admin_required
 def delete_item(item_id):
     item = Item.query.get_or_404(item_id)
-    # Delete associated matches and related data
     matches = Match.query.filter((Match.lost_item_id == item.id) | (Match.found_item_id == item.id)).all()
     for match in matches:
         Message.query.filter_by(match_id=match.id).delete()
         Notification.query.filter_by(match_id=match.id).delete()
         db.session.delete(match)
-    # Delete image file
     image_path = os.path.join(current_app.config['UPLOAD_FOLDER'], item.image_filename)
     if os.path.exists(image_path):
         os.remove(image_path)
@@ -76,7 +78,6 @@ def delete_selected_items():
     for item_id in item_ids:
         item = Item.query.get(item_id)
         if item:
-            # Cascade delete similar to above
             matches = Match.query.filter((Match.lost_item_id == item.id) | (Match.found_item_id == item.id)).all()
             for match in matches:
                 Message.query.filter_by(match_id=match.id).delete()

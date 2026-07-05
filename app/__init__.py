@@ -43,6 +43,7 @@ def create_app():
             db.session.commit()
             print("Admin created: admin@system.com / admin123")
 
+    # Background scheduler
     from apscheduler.schedulers.background import BackgroundScheduler
     import atexit
     scheduler = BackgroundScheduler()
@@ -52,6 +53,15 @@ def create_app():
     scheduler.add_job(func=check_handed_over_items, trigger='interval', hours=1, id='check_handed_over')
     scheduler.start()
     atexit.register(lambda: scheduler.shutdown())
+
+    @app.context_processor
+    def inject_pending_matches():
+        from flask_login import current_user
+        from app.models import Match
+        if current_user.is_authenticated and current_user.is_admin:
+            pending = Match.query.filter_by(status='pending').count()
+            return dict(pending_matches_count=pending)
+        return dict(pending_matches_count=0)
 
     return app
 
